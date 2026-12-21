@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: blob: data:; media-src 'self' file: blob:; style-src 'self'" />
@@ -7,50 +7,85 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg id="icons" aria-hidden="true">
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l3-8h16l-3 8z" /></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" /></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M7 4.5v15l12-7.5z" /></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path class="solid" d="M7 5h3v14H7zM14 5h3v14h-3z" /></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" /></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 12V9a2 2 0 0 1 2-2h13M16 4l3 3-3 3M20 12v3a2 2 0 0 1-2 2H5M8 20l-3-3 3-3" /></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="m14 10 6-6M15 4h5v5M10 14l-6 6M9 20H4v-5" /></symbol>
+  </svg>
+
+  <!-- Also the window's title bar: empty areas drag the window, Windows draws its buttons at the right end -->
   <header id="toolbar">
-    <button id="btn-open" title="Deschide (Ctrl+O)">📂 Deschide</button>
+    <button data-action="open" title="Open (Ctrl+O)"><svg><use href="#i-open" /></svg><span class="wide-only">Open</span></button>
     <div id="file-info">
-      <span id="file-name">Niciun fișier deschis</span>
+      <span id="file-name">OmniView</span>
       <span id="file-counter"></span>
     </div>
-    <div class="spacer"></div>
-    <button id="btn-prev" title="Anterior (←)" disabled>◀</button>
-    <button id="btn-next" title="Următor (→)" disabled>▶</button>
-    <span class="sep"></span>
-    <button id="btn-zoom-out" title="Micșorează (-)" disabled>−</button>
-    <span id="zoom-label">–</span>
-    <button id="btn-zoom-in" title="Mărește (+)" disabled>+</button>
-    <button id="btn-fit" title="Potrivește în fereastră (0)" disabled>Fit</button>
-    <button id="btn-100" title="Mărime reală (1)" disabled>1:1</button>
-    <button id="btn-rotate" title="Rotește 90° (R)" disabled>⟳</button>
-    <span class="sep"></span>
-    <button id="btn-save-png" title="Salvează ca PNG (Ctrl+S)" disabled>PNG</button>
-    <button id="btn-save-jpg" title="Salvează ca JPEG" disabled>JPG</button>
-    <button id="btn-folder" title="Arată în Explorer" disabled>📁</button>
+    <button data-action="prev" class="icon" title="Previous (←)"><svg><use href="#i-prev" /></svg></button>
+    <button data-action="next" class="icon" title="Next (→)"><svg><use href="#i-next" /></svg></button>
+    <div class="group zoom-group">
+      <button data-action="zoomOut" class="icon" title="Zoom out (-)"><svg><use href="#i-minus" /></svg></button>
+      <button data-action="actual" id="zoom-label" title="Actual size (1)">–</button>
+      <button data-action="zoomIn" class="icon" title="Zoom in (+)"><svg><use href="#i-plus" /></svg></button>
+    </div>
+    <div class="group view-group">
+      <button data-action="fit" class="icon" title="Fit to window (0)"><svg><use href="#i-fit" /></svg></button>
+      <button data-action="rotate" class="icon" title="Rotate 90° (R)"><svg><use href="#i-rotate" /></svg></button>
+    </div>
+    <button id="btn-more" class="icon" title="More" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-more" /></svg></button>
   </header>
 
   <main id="viewport">
     <div id="empty-state">
-      <div class="big-icon">🖼️</div>
-      <p>Deschide un fișier sau trage-l aici</p>
+      <button data-action="open" id="empty-open"><svg><use href="#i-open" /></svg>Open a file</button>
+      <p>or drop one here</p>
       <p class="hint">HEIC · HEIF · AVIF · TIFF · WebP · JPG · PNG · GIF · BMP · SVG<br />
         HEVC/H.265 · MP4 · MOV · MKV · WebM · AVI · WMV · TS</p>
     </div>
-    <div id="stage">
-      <canvas id="canvas" hidden></canvas>
-      <img id="image" hidden alt="" />
-      <video id="video" hidden controls></video>
-    </div>
-    <div id="drop-overlay" hidden><span>Eliberează pentru a deschide</span></div>
+    <div id="error-state" hidden></div>
+    <div id="stage"><video id="video" hidden></video></div>
+    <aside id="info-panel" hidden><dl></dl></aside>
+    <div id="drop-overlay" hidden><span>Drop to open</span></div>
     <div id="busy-overlay" hidden>
       <div class="busy-box">
-        <p id="busy-text">Se încarcă…</p>
+        <p id="busy-text">Loading…</p>
         <div class="progress"><div id="progress-bar"></div></div>
       </div>
     </div>
-    <div id="toast" hidden></div>
+    <div id="toast" role="status" hidden></div>
   </main>
 
+  <footer id="video-bar" hidden>
+    <button data-action="play" class="icon" title="Play / pause (Space)"><svg><use id="play-icon" href="#i-play" /></svg></button>
+    <span id="time-now" class="time">0:00</span>
+    <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position" />
+    <span id="time-total" class="time">0:00</span>
+    <button data-action="mute" class="icon" title="Mute (M)"><svg><use id="volume-icon" href="#i-volume" /></svg></button>
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume" />
+    <button data-action="speed" id="speed-label" title="Playback speed">1×</button>
+    <button data-action="loop" class="icon" title="Loop (L)"><svg><use href="#i-loop" /></svg></button>
+    <button data-action="fullscreen" class="icon" title="Full screen (F)"><svg><use href="#i-fullscreen" /></svg></button>
+  </footer>
+
+  <div id="menu" role="menu" hidden></div>
+
+  <dialog id="shortcuts">
+    <h2>Keyboard shortcuts</h2>
+    <dl></dl>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="view-math.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

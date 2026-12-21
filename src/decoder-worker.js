@@ -1,5 +1,5 @@
 // Decodes HEIC/HEIF and TIFF off the main process thread, so the window stays responsive
-// (a 12 MP HEIC takes a second or more in WebAssembly). Replies with raw RGBA, transferred, not copied.
+// (a 12 MP HEIC takes about a second in WebAssembly). Replies with raw RGBA, transferred, not copied.
 const { parentPort } = require('worker_threads');
 const fs = require('fs');
 
@@ -9,7 +9,7 @@ let UTIF = null;
 function decodeTiff(buffer) {
   UTIF = UTIF || require('utif2');
   const ifds = UTIF.decode(buffer);
-  if (!ifds.length) throw new Error('TIFF invalid');
+  if (!ifds.length) throw new Error('Invalid TIFF file');
   // Many TIFFs (scanners, cameras) store a small thumbnail as the first page; show the largest image instead.
   const all = ifds.flatMap((ifd) => [ifd, ...(ifd.subIFD || [])]);
   const area = (ifd) => (ifd.t256 ? ifd.t256[0] : 0) * (ifd.t257 ? ifd.t257[0] : 0);
@@ -25,7 +25,7 @@ async function decodeHeif(buffer) {
   return { width, height, data };
 }
 
-parentPort.on('message', async ({ id, filePath, kind }) => {
+parentPort.on('message', async ({ filePath, kind }) => {
   try {
     const buffer = await fs.promises.readFile(filePath);
     const img = kind === 'heif' ? await decodeHeif(buffer) : decodeTiff(buffer);
@@ -34,8 +34,8 @@ parentPort.on('message', async ({ id, filePath, kind }) => {
       : new Uint8Array(img.data);
     // Transfer needs the whole ArrayBuffer to be ours; copy only if the view is a slice of a bigger one.
     const own = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : bytes.slice();
-    parentPort.postMessage({ id, width: img.width, height: img.height, data: own }, [own.buffer]);
+    parentPort.postMessage({ width: img.width, height: img.height, data: own }, [own.buffer]);
   } catch (err) {
-    parentPort.postMessage({ id, error: (err && err.message) || String(err) });
+    parentPort.postMessage({ error: (err && err.message) || String(err) });
   }
 });

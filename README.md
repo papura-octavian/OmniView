@@ -1,61 +1,80 @@
 # OmniView
 
-Vizualizator universal de imagini și video pentru Windows. Deschide formatele „ciudate" pe care Windows nu le suportă implicit — **fără** să ai nevoie de codecuri instalate în sistem (merge inclusiv pe edițiile Windows **N**, care nu au Media Feature Pack).
+Universal image and video viewer for Windows. It opens the formats Windows does not handle out of the box, **without** any codec installed on the system (including the Windows **N** editions, which lack the Media Feature Pack).
 
-## Formate suportate
+## Supported formats
 
-| Categorie | Formate | Cum |
+| Category | Formats | How |
 |---|---|---|
-| Imagini Apple/moderne | HEIC, HEIF | decodare software cu libheif (WASM) |
-| Imagini next-gen | AVIF, WebP | decodare nativă Chromium |
-| Imagini clasice | JPG, PNG, GIF, BMP, SVG, ICO, APNG | decodare nativă Chromium |
-| Imagini pro | TIFF (.tif/.tiff) | decodare software (utif2) |
-| Video modern | HEVC/H.265 (.hevc, .h265, .mov, .mp4, .mkv) | redare directă sau conversie automată cu ffmpeg inclus |
-| Video clasic | MP4, MOV, MKV, WebM, AVI, WMV, TS/MTS/M2TS, MPG, 3GP | redare directă sau conversie automată |
+| Apple / modern images | HEIC, HEIF | software decoding with libheif (WebAssembly) |
+| Next-gen images | AVIF, WebP | native Chromium decoding |
+| Classic images | JPG, PNG, GIF, BMP, SVG, ICO, APNG | native Chromium decoding |
+| Professional images | TIFF (.tif/.tiff) | software decoding (utif2) |
+| Modern video | HEVC/H.265 (.hevc, .h265, .mov, .mp4, .mkv) | played directly or converted with the bundled ffmpeg |
+| Classic video | MP4, MOV, MKV, WebM, AVI, WMV, TS/MTS/M2TS, MPG, 3GP | played directly or converted |
 
-## Funcții
+## Features
 
-- 📂 Deschide prin dialog, **drag & drop** sau dublu-click din Explorer (asociere de fișiere la instalare)
-- 🔍 Zoom (rotița mouse-ului, centrat pe cursor), pan (tragere), fit / 1:1, rotire 90°
-- ◀▶ Navigare prin toate fișierele media din același folder (săgeți stânga/dreapta)
-- 💾 Conversie / salvare ca **PNG** sau **JPEG** (pentru orice imagine, inclusiv HEIC)
-- 🎬 Video HEVC convertit automat în fundal cu bară de progres când sistemul nu-l poate reda; când codec-ul e compatibil (H.264/H.265 în .ts, .mts, .hevc), doar re-ambalat în MP4, în câteva secunde
-- ⚡ Poza următoare și cea anterioară sunt pregătite în avans, deci săgețile schimbă imaginea instant
-- ⌨️ Scurtături: `Ctrl+O` deschide · `Ctrl+S` salvează PNG · `←/→` navighează · `+/-` zoom · `0` fit · `1` 100% · `R` rotire · `F` fullscreen
+- **One compact bar**: the toolbar is the title bar, and it adapts to any window size, resolution and Windows scaling. What does not fit moves to the `···` menu (also on right-click)
+- **Open** from a dialog, by drag & drop, or by double-clicking in Explorer (file associations are set by the installer)
+- **Browse** every media file in the folder with the arrow keys; neighbours are decoded in advance, so the next picture is instant
+- **Zoom** at the cursor, pan, fit, true 100% (one image pixel per screen pixel), rotate, mirror
+- **Video controls** that stay readable at any video size: seek, volume, speed, loop, picture in picture
+- **Automatic conversion** when a video cannot play directly. Compatible codecs are only rewrapped into MP4, which takes seconds. Videos with AC-3/DTS sound get their audio converted in the background
+- **Save or copy** any image, or the current video frame, as PNG or JPEG
+- **Slideshow**, file details, move to Recycle Bin, full screen with auto-hiding bars
 
-## Instalare (utilizatori)
+### Shortcuts
 
-Descarcă ultimul installer din [Releases](../../releases) — `OmniView-Setup-x.x.x.exe` (installer) sau varianta `portable`.
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `Ctrl+O` | open | `Space` | play / pause |
+| `←` `→` | previous / next file | `Shift+←` `Shift+→` | back / forward 5 s |
+| `+` `-` or wheel | zoom | `↑` `↓` / `M` | volume / mute |
+| `0` / `1` | fit / 100% | `L` / `P` | loop / picture in picture |
+| `R` / `H` | rotate / mirror | `S` | slideshow |
+| `Ctrl+S` / `Ctrl+Shift+S` | save as PNG / JPEG | `I` | file details |
+| `Ctrl+C` | copy image | `F` or `F11` | full screen |
+| `Ctrl+E` | show in Explorer | `Del` | move to Recycle Bin |
 
-## Dezvoltare
+Press `?` in the app for the full list.
+
+## Install
+
+Download the latest version from [Releases](../../releases): `OmniView.Setup.x.x.x.exe` (installer) or `OmniView.x.x.x.exe` (portable).
+
+## Development
 
 ```bash
 npm install
-npm start          # pornește aplicația
-npm run dist       # construiește installer + portable în release/
+npm start          # run the app
+npm test           # unit tests
+npm run test:ui    # drives the real window with generated media
+npm run dist       # build the installer and the portable version into release/
 ```
 
-Cerințe: Node.js 20+.
+Requires Node.js 22+.
 
-## Release automat pe GitHub
+## Releases
 
-Workflow-ul din `.github/workflows/release.yml` construiește automat installerul la fiecare tag de versiune:
+`.github/workflows/release.yml` runs the unit tests and builds the executables for every version tag:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
-După câteva minute apare un Release nou cu executabilele atașate. Se poate rula și manual din tab-ul **Actions** (workflow_dispatch).
+A few minutes later a new release appears with the files attached. It can also be started by hand from the **Actions** tab.
 
-## Arhitectură pe scurt
+## Architecture
 
-- **Electron** — fereastra și UI (dark mode)
-- **Main process** ([src/main.js](src/main.js)) — transcodare/remux video (`ffmpeg-static`), cache pentru imaginile decodate, dialoguri, asocieri de fișiere
-- **Decoder** ([src/decoder-worker.js](src/decoder-worker.js)) — decodare HEIC/HEIF (`heic-decode`) și TIFF (`utif2`) pe thread-uri separate, ca fereastra să nu se blocheze
-- **Renderer** ([src/renderer](src/renderer)) — canvas pentru imaginile decodate software, `<img>`/`<video>` pentru formatele native, zoom/pan/rotire
-- Videoclipurile pe care Chromium nu le poate reda sunt re-ambalate sau transcodate în H.264 (max. 1920 px) într-un folder temporar (curățat la închidere), cu cache ca să nu se refacă conversia; o conversie se oprește dacă treci la alt fișier
+- **Main process**
+  - [src/main.js](src/main.js): window, dialogs, IPC
+  - [src/window-state.js](src/window-state.js): remembers the window and keeps it on screen when the resolution changes
+  - [src/decoder-pool.js](src/decoder-pool.js), [src/decoder-worker.js](src/decoder-worker.js): HEIC/TIFF decoding on separate threads, with priorities; idle threads are released
+  - [src/video.js](src/video.js): rewraps or converts videos into a temporary folder (cleaned on exit); a conversion stops when you move to another file
+- **Renderer** ([src/renderer](src/renderer)): `renderer.js` holds the UI and the current/neighbour images, `view-math.js` the zoom and pan geometry
 
-## Licență
+## License
 
 MIT
