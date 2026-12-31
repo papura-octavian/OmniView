@@ -1,7 +1,7 @@
 {
   "name": "omniview",
   "productName": "OmniView",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Universal image and video viewer for Windows: HEIC, HEIF, AVIF, HEVC, TIFF and many more",
   "main": "src/main.js",
   "author": "kebulann",
@@ -20,6 +20,7 @@
   "dependencies": {
     "ffmpeg-static": "^5.2.0",
     "heic-decode": "^2.0.0",
+    "libheif-js": "^1.19.8",
     "utif2": "^4.1.0"
   },
   "build": {
@@ -33,6 +34,10 @@
       "!node_modules/libheif-js/libheif/**",
       "!node_modules/libheif-js/libheif-wasm/*.{mjs,wasm,d.ts}",
       "!node_modules/libheif-js/libheif-wasm/libheif.js"
+    ],
+    "beforePack": "native/build.js",
+    "extraResources": [
+      { "from": "native/out/omniview-thumbnails.dll", "to": "shell/omniview-thumbnails.dll" }
     ],
     "asarUnpack": [
       "node_modules/ffmpeg-static/**"
