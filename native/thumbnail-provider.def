@@ -1,0 +1,4 @@
+LIBRARY "omniview-thumbnails.dll"
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

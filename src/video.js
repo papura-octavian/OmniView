@@ -204,4 +204,4 @@ function shutdown() {
   try { fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 }); } catch { /* next start cleans up */ }
 }
 
-module.exports = { videoInfo, prepare, cancel, cleanStart, shutdown, parseTimeToSeconds, parseProbe, chooseMode, buildArgs };
+module.exports = { ffmpegPath, videoInfo, prepare, cancel, cleanStart, shutdown, parseTimeToSeconds, parseProbe, chooseMode, buildArgs };
